@@ -1,0 +1,61 @@
+-- Ejecutar conectado a la base de datos: reforestauam
+
+CREATE TABLE IF NOT EXISTS especies (
+    id_especie SERIAL PRIMARY KEY,
+    nombre_comun VARCHAR(100) NOT NULL UNIQUE,
+    nombre_cientifico VARCHAR(150),
+    cuidados TEXT NOT NULL,
+    beneficios TEXT NOT NULL,
+    co2_anual_kg NUMERIC(10, 2) NOT NULL DEFAULT 21.00,
+    o2_anual_kg NUMERIC(10, 2) NOT NULL DEFAULT 100.00
+);
+
+CREATE TABLE IF NOT EXISTS arboles (
+    id_arbol SERIAL PRIMARY KEY,
+    codigo VARCHAR(30) NOT NULL UNIQUE,
+    id_especie INT NOT NULL REFERENCES especies(id_especie) ON DELETE RESTRICT,
+    ubicacion VARCHAR(150) NOT NULL,
+    fecha_siembra DATE NOT NULL,
+    estado VARCHAR(40) NOT NULL DEFAULT 'Saludable',
+    ruta_foto TEXT,
+    responsable VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mantenimientos (
+    id_mantenimiento SERIAL PRIMARY KEY,
+    id_arbol INT NOT NULL REFERENCES arboles(id_arbol) ON DELETE CASCADE,
+    fecha DATE NOT NULL DEFAULT CURRENT_DATE,
+    tipo_actividad VARCHAR(60) NOT NULL,
+    altura_cm NUMERIC(8, 2),
+    observaciones TEXT,
+    responsable VARCHAR(100) NOT NULL
+);
+
+-- Datos iniciales para el apartado educativo y pruebas
+INSERT INTO especies (nombre_comun, nombre_cientifico, cuidados, beneficios, co2_anual_kg, o2_anual_kg) VALUES
+('Madroño', 'Calycophyllum candidissimum',
+ 'Riego moderado durante los primeros dos años; requiere luz solar directa y poda ligera de formación.',
+ 'Árbol nacional de Nicaragua; atrae polinizadores, brinda sombra y protege suelos contra la erosión.',
+ 22.50, 110.00),
+('Sacuanjoche', 'Plumeria rubra',
+ 'Suelo bien drenado, riego moderado (evitar encharcamiento) y exposición plena al sol.',
+ 'Flor nacional de Nicaragua; especie ornamental resistente a sequía que embellece áreas verdes.',
+ 14.00, 75.00),
+('Cortés Amarillo', 'Handroanthus chrysanthus',
+ 'Riego frecuente en etapa juvenil y abono orgánico anual al inicio del invierno.',
+ 'Gran capacidad de sombra, fija carbono eficientemente y ofrece floración estacional llamativa.',
+ 28.00, 130.00),
+('Pochote', 'Pachira quinata',
+ 'Espacio amplio para desarrollo radicular, riego semanal en época seca.',
+ 'Especie maderable nativa de alto valor ecológico; excelente regulador térmico del campus.',
+ 32.00, 145.00)
+ON CONFLICT (nombre_comun) DO NOTHING;
+
+INSERT INTO arboles (codigo, id_especie, ubicacion, fecha_siembra, estado, ruta_foto, responsable) VALUES
+('UAM-001', 1, 'Jardín Central - Edificio A', '2026-06-15', 'Saludable', '', 'María Celeste Carrasco'),
+('UAM-002', 3, 'Parqueo Este - Zona Verde', '2026-07-20', 'En observación', '', 'Marcelo Andrés Mojica')
+ON CONFLICT (codigo) DO NOTHING;
+
+INSERT INTO mantenimientos (id_arbol, fecha, tipo_actividad, altura_cm, observaciones, responsable) VALUES
+(1, '2026-09-10', 'Riego y fertilización', 145.50, 'Crecimiento vigoroso y hojas sanas.', 'Marco Antonio Salas'),
+(2, '2026-10-05', 'Revisión', 112.00, 'Presenta leve estrés hídrico, aumentar riego.', 'María Celeste Carrasco');
